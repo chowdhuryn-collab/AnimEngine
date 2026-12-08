@@ -3,416 +3,838 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Motion Studio</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#11131b;color:white;font-family:Arial}
-header{height:60px;background:#1b1e2a;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
-header h2{color:#9988ff}
-button{background:#292e40;border:1px solid #414861;color:white;padding:9px 12px;border-radius:6px;margin:3px;cursor:pointer}
-button:hover,button.active{background:#6655db}
-.workspace{display:flex;height:calc(100vh - 60px)}
-.sidebar{width:175px;background:#191c27;padding:12px;overflow:auto}
-.sidebar h3{font-size:13px;color:#aaa;margin-top:20px}
-.sidebar button{width:100%;text-align:left}
-.sidebar input{width:100%;margin:8px 0}
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.toolbar{background:#1b1e2a;padding:8px;text-align:center}
-.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:15px;background:#10121a}
-#canvas{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:16/9;background:white;touch-action:none;cursor:crosshair}
-.timeline{height:160px;background:#1b1e2a;padding:10px;overflow:auto}
-.timeline-top{display:flex;justify-content:space-between;align-items:center;min-width:450px}
-.frames{display:flex;gap:10px;margin-top:10px;width:max-content}
-.frame{width:90px;height:65px;background:#292e40;border:2px solid #414861;border-radius:6px;position:relative;overflow:hidden;cursor:pointer}
-.frame.selected{border:3px solid #9988ff}
-.frame canvas{width:100%;height:100%}
-.frame span{position:absolute;bottom:2px;right:4px;background:#111;padding:2px 5px;font-size:10px}
-.small{font-size:12px;color:#aaa}
-@media(max-width:600px){.sidebar{width:120px;padding:5px}.sidebar button{font-size:11px;padding:7px 3px}}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #10131c;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    height: 60px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #191e2b;
+    border-bottom: 1px solid #30394b;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 60px);
+}
+
+.sidebar {
+    background: #191e2b;
+    padding: 15px;
+    border-right: 1px solid #30394b;
+}
+
+.section {
+    margin-bottom: 20px;
+}
+
+.section h3 {
+    font-size: 12px;
+    color: #9caac2;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+button, select, input {
+    font: inherit;
+}
+
+button {
+    background: #293348;
+    color: white;
+    border: 1px solid #3b4962;
+    padding: 10px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #3a4964;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+button.active {
+    background: #5865f2;
+    border-color: #7882ff;
+}
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.tool-grid button {
+    width: 100%;
+}
+
+.full {
+    width: 100%;
+    margin-bottom: 7px;
+}
+
+input[type="color"] {
+    width: 100%;
+    height: 38px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+input[type="range"] {
+    width: 100%;
+}
+
+input[type="number"] {
+    width: 65px;
+    background: #293348;
+    border: 1px solid #3b4962;
+    color: white;
+    padding: 7px;
+    border-radius: 5px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: #c5cee0;
+    margin: 8px 0;
+}
+
+.main {
+    min-width: 0;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.stage {
+    width: 100%;
+    min-height: 300px;
+    flex: 1;
+    background: #252c3b;
+    border: 1px solid #3b4962;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    overflow: hidden;
+}
+
+#canvas {
+    width: min(100%, 1000px);
+    aspect-ratio: 16 / 9;
+    background: white;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+    box-shadow: 0 5px 25px #0007;
+}
+
+.timeline {
+    background: #191e2b;
+    border: 1px solid #30394b;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.timeline-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.frames {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 5px 2px 12px;
+}
+
+.frame {
+    min-width: 105px;
+    width: 105px;
+    padding: 5px;
+    background: #293348;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.frame.selected {
+    border-color: #7882ff;
+    background: #37466a;
+}
+
+.frame canvas {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: white;
+    display: block;
+}
+
+.frame span {
+    display: block;
+    font-size: 12px;
+    text-align: center;
+    margin-top: 5px;
+}
+
+.status {
+    color: #9caac2;
+    font-size: 12px;
+}
+
+@media(max-width: 750px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        border-right: none;
+        border-bottom: 1px solid #30394b;
+    }
+
+    .main {
+        padding: 10px;
+    }
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h2>✦ Motion Studio</h2>
-<div>
-<button onclick="saveProject()">💾 Save</button>
-<button onclick="document.getElementById('load').click()">📂 Load</button>
-<input hidden type="file" id="load" accept=".json" onchange="loadProject(event)">
-</div>
+    <h2>🎨 Motion Studio</h2>
+    <span class="status">2D Animation Editor</span>
 </header>
 
-<div class="workspace">
+<div class="app">
+
 <aside class="sidebar">
-<h3>TOOLS</h3>
-<button id="pen" class="active" onclick="setTool('pen')">✏️ Pen</button>
-<button id="eraser" onclick="setTool('eraser')">🧽 Eraser</button>
-<button onclick="undo()">↶ Undo</button>
 
-<h3>BRUSH</h3>
-<label class="small">Color</label>
-<input type="color" id="color" value="#111111">
-<label class="small">Size</label>
-<input type="range" id="size" min="1" max="60" value="5">
+    <div class="section">
+        <h3>Drawing Tools</h3>
+        <div class="tool-grid">
+            <button id="penBtn" class="active" onclick="setTool('pen')">✏️ Pen</button>
+            <button id="eraserBtn" onclick="setTool('eraser')">🧽 Eraser</button>
+        </div>
+    </div>
 
-<h3>ANIMATION</h3>
-<label class="small">FPS</label>
-<input type="range" id="fps" min="1" max="30" value="12">
-<div id="fpsText">12 FPS</div>
-<button id="onion" onclick="toggleOnion()">👁 Onion: OFF</button>
+    <div class="section">
+        <h3>Brush</h3>
+        <label>Color</label>
+        <input type="color" id="color" value="#111111">
 
-<h3>CANVAS</h3>
-<button onclick="clearFrame()">🗑 Clear Frame</button>
-<button onclick="exportPNG()">📷 Export PNG</button>
-<button onclick="exportAll()">📦 Export All Frames</button>
+        <label>Size: <span id="sizeLabel">5</span>px</label>
+        <input type="range" id="size" min="1" max="60" value="5">
+    </div>
+
+    <div class="section">
+        <h3>Animation</h3>
+
+        <label>Frames per second</label>
+        <input type="number" id="fps" min="1" max="30" value="12">
+
+        <label>
+            <input type="checkbox" id="onion" checked>
+            Onion Skin
+        </label>
+
+        <button class="full" onclick="playAnimation()">▶ Play</button>
+        <button class="full" onclick="stopAnimation()">⏹ Stop</button>
+    </div>
+
+    <div class="section">
+        <h3>Frame Actions</h3>
+        <button class="full" onclick="addFrame()">＋ Add Frame</button>
+        <button class="full" onclick="duplicateFrame()">▣ Duplicate Frame</button>
+        <button class="full" onclick="deleteFrame()">🗑 Delete Frame</button>
+        <button class="full" onclick="clearFrame()">Clear Current Frame</button>
+        <button class="full" onclick="undo()">↶ Undo</button>
+    </div>
+
+    <div class="section">
+        <h3>Export</h3>
+        <button class="full" onclick="exportPNG()">🖼 Download PNG</button>
+        <button class="full" onclick="exportAll()">📁 Export All Frames</button>
+        <button class="full" id="videoBtn" onclick="exportVideo()">🎬 Download Video</button>
+        <button class="full" onclick="saveProject()">💾 Save Project</button>
+        <button class="full" onclick="loadProject()">📂 Load Project</button>
+        <input type="file" id="projectFile" accept=".json" hidden>
+    </div>
+
 </aside>
 
 <main class="main">
-<div class="toolbar">
-<button onclick="previousFrame()">◀ Previous</button>
-<button onclick="playAnimation()" id="playBtn">▶ Play</button>
-<button onclick="stopAnimation()">⏹ Stop</button>
-<button onclick="nextFrame()">Next ▶</button>
-</div>
 
-<div class="stage">
-<canvas id="canvas" width="1280" height="720"></canvas>
-</div>
+    <div class="toolbar">
+        <button onclick="previousFrame()">◀ Previous</button>
+        <button onclick="nextFrame()">Next ▶</button>
+        <button onclick="toggleOnion()">👁 Toggle Onion Skin</button>
+    </div>
 
-<div class="timeline">
-<div class="timeline-top">
-<strong>🎞 Timeline</strong>
-<div>
-<button onclick="addFrame()">＋ Frame</button>
-<button onclick="duplicateFrame()">📑 Duplicate</button>
-<button onclick="deleteFrame()">✕ Delete</button>
-</div>
-</div>
-<div class="frames" id="frames"></div>
-</div>
+    <div class="stage">
+        <canvas id="canvas" width="1280" height="720"></canvas>
+    </div>
+
+    <div class="timeline">
+        <div class="timeline-top">
+            <strong>🎞 Timeline</strong>
+            <span id="frameCount" class="status">Frame 1 / 1</span>
+        </div>
+        <div class="frames" id="frames"></div>
+    </div>
+
 </main>
 </div>
 
 <script>
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
 
-let frames=[createBlank()];
-let current=0;
-let tool="pen";
-let drawing=false;
-let playing=false;
-let onion=false;
-let undoStack=[];
-let lastTime=0;
-let accumulator=0;
+const WIDTH = 1280;
+const HEIGHT = 720;
 
-function createBlank(){
- const c=document.createElement("canvas");
- c.width=1280;
- c.height=720;
- return c;
+let frames = [];
+let histories = [];
+let current = 0;
+let tool = "pen";
+let drawing = false;
+let lastX = 0;
+let lastY = 0;
+let playing = false;
+let animationTimer = null;
+
+function createFrame() {
+    const c = document.createElement("canvas");
+    c.width = WIDTH;
+    c.height = HEIGHT;
+    return c;
 }
 
-// FIXED: Every frame has its own independent image.
-// The display canvas is cleared before drawing the selected frame.
-function drawCanvas(){
- ctx.globalAlpha=1;
- ctx.globalCompositeOperation="source-over";
- ctx.clearRect(0,0,canvas.width,canvas.height);
-
- if(onion && current>0){
-  ctx.globalAlpha=0.2;
-  ctx.drawImage(frames[current-1],0,0);
- }
-
- ctx.globalAlpha=1;
- ctx.globalCompositeOperation="source-over";
- ctx.drawImage(frames[current],0,0);
-
- renderFrames();
+function createBlank() {
+    frames = [createFrame()];
+    histories = [[]];
+    current = 0;
+    drawCanvas();
 }
 
-function saveCurrentFrame(){
- const fctx=frames[current].getContext("2d");
- fctx.clearRect(0,0,1280,720);
- fctx.drawImage(canvas,0,0);
+function saveHistory() {
+    const copy = document.createElement("canvas");
+    copy.width = WIDTH;
+    copy.height = HEIGHT;
+    copy.getContext("2d").drawImage(frames[current], 0, 0);
+
+    histories[current].push(copy);
+
+    if (histories[current].length > 30) {
+        histories[current].shift();
+    }
 }
 
-function setTool(t){
- tool=t;
- document.getElementById("pen").classList.toggle("active",t==="pen");
- document.getElementById("eraser").classList.toggle("active",t==="eraser");
+function drawCanvas() {
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    if (document.getElementById("onion").checked && current > 0) {
+        ctx.globalAlpha = 0.22;
+        ctx.drawImage(frames[current - 1], 0, 0);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.drawImage(frames[current], 0, 0);
+
+    renderFrames();
+    updateStatus();
 }
 
-function getPosition(e){
- const r=canvas.getBoundingClientRect();
- return {
-  x:(e.clientX-r.left)*1280/r.width,
-  y:(e.clientY-r.top)*720/r.height
- };
+function updateStatus() {
+    document.getElementById("frameCount").textContent =
+        `Frame ${current + 1} / ${frames.length}`;
 }
 
-canvas.addEventListener("pointerdown",e=>{
- if(playing)return;
- drawing=true;
- canvas.setPointerCapture(e.pointerId);
+function renderFrames() {
+    const container = document.getElementById("frames");
+    container.innerHTML = "";
 
- undoStack.push({
-  frame:current,
-  image:frames[current].toDataURL()
- });
+    frames.forEach((frame, index) => {
+        const box = document.createElement("div");
+        box.className = "frame" + (index === current ? " selected" : "");
 
- const p=getPosition(e);
- ctx.beginPath();
- ctx.moveTo(p.x,p.y);
- ctx.lineCap="round";
- ctx.lineJoin="round";
- ctx.lineWidth=Number(document.getElementById("size").value);
- ctx.strokeStyle=document.getElementById("color").value;
+        const thumb = document.createElement("canvas");
+        thumb.width = 320;
+        thumb.height = 180;
 
- if(tool==="eraser"){
-  ctx.globalCompositeOperation="destination-out";
-  ctx.lineWidth*=5;
- }else{
-  ctx.globalCompositeOperation="source-over";
- }
+        const tctx = thumb.getContext("2d");
+        tctx.fillStyle = "white";
+        tctx.fillRect(0, 0, 320, 180);
+        tctx.drawImage(frame, 0, 0, 320, 180);
 
- ctx.lineTo(p.x+0.01,p.y+0.01);
- ctx.stroke();
+        const label = document.createElement("span");
+        label.textContent = "Frame " + (index + 1);
+
+        box.appendChild(thumb);
+        box.appendChild(label);
+
+        box.onclick = () => {
+            stopAnimation();
+            current = index;
+            drawCanvas();
+        };
+
+        container.appendChild(box);
+    });
+}
+
+function setTool(newTool) {
+    tool = newTool;
+
+    document.getElementById("penBtn").classList.toggle("active", tool === "pen");
+    document.getElementById("eraserBtn").classList.toggle("active", tool === "eraser");
+
+    canvas.style.cursor = tool === "pen" ? "crosshair" : "cell";
+}
+
+document.getElementById("size").addEventListener("input", e => {
+    document.getElementById("sizeLabel").textContent = e.target.value;
 });
 
-canvas.addEventListener("pointermove",e=>{
- if(!drawing)return;
- const p=getPosition(e);
- ctx.lineTo(p.x,p.y);
- ctx.stroke();
+function getPosition(e) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (e.clientX - rect.left) * WIDTH / rect.width,
+        y: (e.clientY - rect.top) * HEIGHT / rect.height
+    };
+}
+
+canvas.addEventListener("pointerdown", e => {
+    if (playing) return;
+
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+
+    const pos = getPosition(e);
+
+    saveHistory();
+    drawing = true;
+    lastX = pos.x;
+    lastY = pos.y;
+
+    const frameCtx = frames[current].getContext("2d");
+
+    frameCtx.beginPath();
+    frameCtx.arc(pos.x, pos.y, Number(document.getElementById("size").value) / 2, 0, Math.PI * 2);
+
+    if (tool === "eraser") {
+        frameCtx.globalCompositeOperation = "destination-out";
+        frameCtx.fill();
+        frameCtx.globalCompositeOperation = "source-over";
+    } else {
+        frameCtx.fillStyle = document.getElementById("color").value;
+        frameCtx.fill();
+    }
+
+    drawCanvas();
 });
 
-function finishDrawing(){
- if(!drawing)return;
- drawing=false;
- ctx.globalCompositeOperation="source-over";
- ctx.globalAlpha=1;
- ctx.closePath();
- saveCurrentFrame();
- renderFrames();
+canvas.addEventListener("pointermove", e => {
+    if (!drawing) return;
+
+    e.preventDefault();
+
+    const pos = getPosition(e);
+    const frameCtx = frames[current].getContext("2d");
+
+    frameCtx.lineWidth = Number(document.getElementById("size").value);
+    frameCtx.lineCap = "round";
+    frameCtx.lineJoin = "round";
+
+    frameCtx.beginPath();
+    frameCtx.moveTo(lastX, lastY);
+    frameCtx.lineTo(pos.x, pos.y);
+
+    if (tool === "eraser") {
+        frameCtx.globalCompositeOperation = "destination-out";
+        frameCtx.stroke();
+        frameCtx.globalCompositeOperation = "source-over";
+    } else {
+        frameCtx.strokeStyle = document.getElementById("color").value;
+        frameCtx.stroke();
+    }
+
+    lastX = pos.x;
+    lastY = pos.y;
+
+    drawCanvas();
+});
+
+function finishDrawing() {
+    drawing = false;
 }
 
-canvas.addEventListener("pointerup",finishDrawing);
-canvas.addEventListener("pointercancel",finishDrawing);
+canvas.addEventListener("pointerup", finishDrawing);
+canvas.addEventListener("pointercancel", finishDrawing);
+canvas.addEventListener("lostpointercapture", finishDrawing);
 
-function undo(){
- const item=undoStack.pop();
- if(!item)return;
+function undo() {
+    if (histories[current].length === 0) return;
 
- current=item.frame;
- const img=new Image();
- img.onload=()=>{
-  frames[current].getContext("2d").clearRect(0,0,1280,720);
-  frames[current].getContext("2d").drawImage(img,0,0);
-  drawCanvas();
- };
- img.src=item.image;
+    frames[current] = histories[current].pop();
+    drawCanvas();
 }
 
-function addFrame(){
- const f=createBlank();
- frames.splice(current+1,0,f);
- current++;
- undoStack=[];
- drawCanvas();
+function addFrame() {
+    stopAnimation();
+
+    frames.splice(current + 1, 0, createFrame());
+    histories.splice(current + 1, 0, []);
+    current++;
+
+    drawCanvas();
 }
 
-function duplicateFrame(){
- const f=createBlank();
- f.getContext("2d").drawImage(frames[current],0,0);
- frames.splice(current+1,0,f);
- current++;
- undoStack=[];
- drawCanvas();
+function duplicateFrame() {
+    stopAnimation();
+
+    const copy = createFrame();
+    copy.getContext("2d").drawImage(frames[current], 0, 0);
+
+    frames.splice(current + 1, 0, copy);
+    histories.splice(current + 1, 0, []);
+    current++;
+
+    drawCanvas();
 }
 
-function deleteFrame(){
- if(frames.length===1){
-  clearFrame();
-  return;
- }
- frames.splice(current,1);
- current=Math.min(current,frames.length-1);
- undoStack=[];
- drawCanvas();
+function deleteFrame() {
+    if (frames.length <= 1) {
+        alert("You need at least one frame!");
+        return;
+    }
+
+    stopAnimation();
+
+    frames.splice(current, 1);
+    histories.splice(current, 1);
+
+    current = Math.min(current, frames.length - 1);
+
+    drawCanvas();
 }
 
-function clearFrame(){
- frames[current].getContext("2d").clearRect(0,0,1280,720);
- undoStack=[];
- drawCanvas();
+function clearFrame() {
+    saveHistory();
+    frames[current].getContext("2d").clearRect(0, 0, WIDTH, HEIGHT);
+    drawCanvas();
 }
 
-function previousFrame(){
- if(current>0){
-  current--;
-  undoStack=[];
-  drawCanvas();
- }
+function previousFrame() {
+    stopAnimation();
+    current = Math.max(0, current - 1);
+    drawCanvas();
 }
 
-function nextFrame(){
- if(current<frames.length-1){
-  current++;
-  undoStack=[];
-  drawCanvas();
- }
+function nextFrame() {
+    stopAnimation();
+    current = Math.min(frames.length - 1, current + 1);
+    drawCanvas();
 }
 
-function renderFrames(){
- const container=document.getElementById("frames");
- container.innerHTML="";
-
- frames.forEach((f,i)=>{
-  const div=document.createElement("div");
-  div.className="frame"+(i===current?" selected":"");
-
-  const thumb=document.createElement("canvas");
-  thumb.width=160;
-  thumb.height=90;
-  thumb.getContext("2d").drawImage(f,0,0,160,90);
-
-  const number=document.createElement("span");
-  number.textContent=i+1;
-
-  div.appendChild(thumb);
-  div.appendChild(number);
-
-  div.onclick=()=>{
-   if(drawing)return;
-   current=i;
-   undoStack=[];
-   drawCanvas();
-  };
-
-  container.appendChild(div);
- });
+function toggleOnion() {
+    const onion = document.getElementById("onion");
+    onion.checked = !onion.checked;
+    drawCanvas();
 }
 
-function toggleOnion(){
- onion=!onion;
- document.getElementById("onion").textContent=
- "👁 Onion: "+(onion?"ON":"OFF");
- drawCanvas();
+function playAnimation() {
+    if (playing) return;
+
+    playing = true;
+
+    const fps = Math.max(1, Math.min(30,
+        Number(document.getElementById("fps").value) || 12
+    ));
+
+    animationTimer = setInterval(() => {
+        current = (current + 1) % frames.length;
+        drawCanvas();
+    }, 1000 / fps);
 }
 
-document.getElementById("fps").oninput=function(){
- document.getElementById("fpsText").textContent=this.value+" FPS";
-};
-
-function playAnimation(){
- if(playing)return;
- playing=true;
- current=0;
- lastTime=performance.now();
- accumulator=0;
- document.getElementById("playBtn").textContent="⏸ Playing";
- requestAnimationFrame(animate);
+function stopAnimation() {
+    playing = false;
+    clearInterval(animationTimer);
+    animationTimer = null;
 }
 
-function animate(time){
- if(!playing)return;
+function exportPNG() {
+    const output = document.createElement("canvas");
+    output.width = WIDTH;
+    output.height = HEIGHT;
 
- accumulator+=Math.min(time-lastTime,100);
- lastTime=time;
+    const outputCtx = output.getContext("2d");
+    outputCtx.fillStyle = "white";
+    outputCtx.fillRect(0, 0, WIDTH, HEIGHT);
+    outputCtx.drawImage(frames[current], 0, 0);
 
- const interval=1000/Number(document.getElementById("fps").value);
-
- if(accumulator>=interval){
-  accumulator%=interval;
-  current=(current+1)%frames.length;
-  drawCanvas();
- }
-
- requestAnimationFrame(animate);
+    const link = document.createElement("a");
+    link.download = `frame-${current + 1}.png`;
+    link.href = output.toDataURL("image/png");
+    link.click();
 }
 
-function stopAnimation(){
- playing=false;
- document.getElementById("playBtn").textContent="▶ Play";
- drawCanvas();
+async function exportAll() {
+    for (let i = 0; i < frames.length; i++) {
+        const output = document.createElement("canvas");
+        output.width = WIDTH;
+        output.height = HEIGHT;
+
+        const outputCtx = output.getContext("2d");
+        outputCtx.fillStyle = "white";
+        outputCtx.fillRect(0, 0, WIDTH, HEIGHT);
+        outputCtx.drawImage(frames[i], 0, 0);
+
+        const link = document.createElement("a");
+        link.download = `frame-${i + 1}.png`;
+        link.href = output.toDataURL("image/png");
+        link.click();
+
+        await new Promise(resolve => setTimeout(resolve, 200));
+    }
 }
 
-function exportPNG(){
- const link=document.createElement("a");
- link.download="frame-"+(current+1)+".png";
- link.href=frames[current].toDataURL("image/png");
- link.click();
+function saveProject() {
+    const project = {
+        version: 1,
+        fps: document.getElementById("fps").value,
+        frames: frames.map(frame => frame.toDataURL("image/png"))
+    };
+
+    const blob = new Blob([JSON.stringify(project)], {
+        type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "motion-studio-project.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
 }
 
-async function exportAll(){
- for(let i=0;i<frames.length;i++){
-  const link=document.createElement("a");
-  link.download="frame-"+(i+1)+".png";
-  link.href=frames[i].toDataURL("image/png");
-  link.click();
-  await new Promise(resolve=>setTimeout(resolve,200));
- }
+function loadProject() {
+    document.getElementById("projectFile").click();
 }
 
-function saveProject(){
- const project={
-  fps:Number(document.getElementById("fps").value),
-  frames:frames.map(f=>f.toDataURL())
- };
+document.getElementById("projectFile").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
 
- const blob=new Blob([JSON.stringify(project)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const link=document.createElement("a");
- link.href=url;
- link.download="my-animation.json";
- link.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const reader = new FileReader();
+
+    reader.onload = async () => {
+        try {
+            const project = JSON.parse(reader.result);
+
+            if (!Array.isArray(project.frames) || !project.frames.length) {
+                throw new Error("Invalid project");
+            }
+
+            const loadedFrames = [];
+
+            for (const data of project.frames) {
+                const img = new Image();
+
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                    img.src = data;
+                });
+
+                const frame = createFrame();
+                frame.getContext("2d").drawImage(img, 0, 0, WIDTH, HEIGHT);
+                loadedFrames.push(frame);
+            }
+
+            stopAnimation();
+
+            frames = loadedFrames;
+            histories = frames.map(() => []);
+            current = 0;
+
+            if (project.fps) {
+                document.getElementById("fps").value = project.fps;
+            }
+
+            drawCanvas();
+        } catch (error) {
+            alert("Could not load this project.");
+        }
+
+        e.target.value = "";
+    };
+
+    reader.readAsText(file);
+});
+
+/* ==================================
+   VIDEO EXPORT
+   ================================== */
+
+async function exportVideo() {
+    stopAnimation();
+
+    if (!window.MediaRecorder ||
+        !HTMLCanvasElement.prototype.captureStream) {
+        alert("Video export is not supported in this browser.");
+        return;
+    }
+
+    const button = document.getElementById("videoBtn");
+    const fps = Math.max(1, Math.min(30,
+        Number(document.getElementById("fps").value) || 12
+    ));
+
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = WIDTH;
+    exportCanvas.height = HEIGHT;
+
+    const exportCtx = exportCanvas.getContext("2d");
+
+    const mimeTypes = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+    ];
+
+    const mimeType = mimeTypes.find(type =>
+        MediaRecorder.isTypeSupported(type)
+    );
+
+    if (!mimeType) {
+        alert("Your browser does not support WebM video export.");
+        return;
+    }
+
+    const manualCapture = "requestFrame" in
+        (exportCanvas.captureStream(0).getVideoTracks()[0] || {});
+
+    // Use manual frame capture when supported.
+    const stream = exportCanvas.captureStream(manualCapture ? 0 : fps);
+    const videoTrack = stream.getVideoTracks()[0];
+
+    const recorder = new MediaRecorder(stream, {
+        mimeType: mimeType
+    });
+
+    const chunks = [];
+
+    button.disabled = true;
+    button.textContent = "⏳ Exporting video...";
+
+    recorder.ondataavailable = event => {
+        if (event.data && event.data.size > 0) {
+            chunks.push(event.data);
+        }
+    };
+
+    const finished = new Promise((resolve, reject) => {
+        recorder.onstop = resolve;
+        recorder.onerror = () => reject(
+            new Error("Video recording failed.")
+        );
+    });
+
+    try {
+        recorder.start();
+
+        // Export every frame in timeline order.
+        for (let i = 0; i < frames.length; i++) {
+            exportCtx.fillStyle = "#ffffff";
+            exportCtx.fillRect(0, 0, WIDTH, HEIGHT);
+            exportCtx.drawImage(frames[i], 0, 0);
+
+            if (manualCapture && videoTrack.requestFrame) {
+                videoTrack.requestFrame();
+            }
+
+            button.textContent =
+                `⏳ Exporting ${i + 1} / ${frames.length}...`;
+
+            await new Promise(resolve =>
+                setTimeout(resolve, 1000 / fps)
+            );
+        }
+
+        recorder.stop();
+        await finished;
+
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "my-animation.webm";
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    } catch (error) {
+        if (recorder.state !== "inactive") {
+            recorder.stop();
+        }
+
+        alert("Video export failed: " + error.message);
+
+    } finally {
+        stream.getTracks().forEach(track => track.stop());
+        button.disabled = false;
+        button.textContent = "🎬 Download Video";
+    }
 }
 
-function loadProject(e){
- const file=e.target.files[0];
- if(!file)return;
-
- const reader=new FileReader();
-
- reader.onload=async()=>{
-  try{
-   const project=JSON.parse(reader.result);
-   if(!Array.isArray(project.frames)||!project.frames.length)throw Error();
-
-   const loaded=await Promise.all(project.frames.map(src=>
-    new Promise((resolve,reject)=>{
-     const img=new Image();
-     img.onload=()=>{
-      const f=createBlank();
-      f.getContext("2d").drawImage(img,0,0,1280,720);
-      resolve(f);
-     };
-     img.onerror=reject;
-     img.src=src;
-    })
-   ));
-
-   stopAnimation();
-   frames=loaded;
-   current=0;
-   undoStack=[];
-   document.getElementById("fps").value=project.fps||12;
-   document.getElementById("fps").dispatchEvent(new Event("input"));
-   drawCanvas();
-  }catch(err){
-   alert("Could not load project.");
-  }
- };
- reader.readAsText(file);
- e.target.value="";
-}
-
-drawCanvas();
+// Start the editor.
+createBlank();
 </script>
+
 </body>
 </html>
